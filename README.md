@@ -948,15 +948,14 @@ Splash-экран. Показывается до загрузки контент
   ]
 }
 ```
-Нюанс: проверить splash-экран в Expo Go нельзя — нужна preview- или production-сборка (гайды по EAS Build: internal distribution, Android и iOS production builds).
+Нюанс: проверить splash-экран в Expo Go нельзя - нужна preview- или production-сборка (гайды по EAS Build: internal distribution, Android и iOS production builds).
 
 11. Дополнительные ресурсы (Learning resources)
 Направления для углубления:
 
-React — основа Expo: разделы Quick Start и Hooks в документации React.
-React Native — гайд React Native basics; API View, Text, платформенно-специфичный код, вывод списков; Flexbox (Height and Width, Layout with Flexbox).
-Жесты и анимации — документация React Native Gesture Handler и React Native Reanimated.
-Development tools — справочник инструментов Expo; development builds — полный контроль сборки; Expo Router — продвинутое роутинг-поведение; app config — все свойства app.json.
+React - основа Expo: разделы Quick Start и Hooks в документации React.
+React Native - гайд React Native basics; API View, Text, платформенно-специфичный код, вывод списков; Flexbox (Height and Width, Layout with Flexbox).
+Жесты и анимации - документация React Native Gesture Handler и React Native Reanimated.
+Development tools - справочник инструментов Expo; development builds — полный контроль сборки; Expo Router - продвинутое роутинг-поведение; app config - все свойства app.json.
 Распространение и публикация в сторы, а также отладка ошибок рантайма.
-Сообщество — Discord Expo.
-
+Сообщество - Discord Expo.
