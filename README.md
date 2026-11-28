@@ -35,19 +35,22 @@ Expo — это фреймворк для React Native: он упрощает р
 
 Создание проекта:
 
-bash
-npx create-expo-app@latest --template default@sdk-58
+```bash
+npx create-expo-app@latest --template default@sdk-58 
+```
 Важно про версии: в переходный период команда без флага --template создаёт проект на SDK 57. Если вы тестируете приложение через Expo Go на физическом устройстве — используйте SDK 57 (команда без флага). Для остальных случаев указывайте шаблон SDK 58 явно.
 
 Старт с готового примера: вместо пустого проекта можно взять демонстрационное приложение (Expo Router, виджеты, камера и другое):
 
-bash
+```bash
 npx create-expo-app@latest --example              # интерактивный выбор из списка
 npx create-expo-app@latest --example with-widgets # запуск примера по имени
+```
 Интеграция ИИ-агентов: новый проект содержит файл AGENTS.md с контекстом для агентов. Для Claude Code и Codex есть официальный плагин Expo — он одной командой устанавливает Expo Skills и подключает MCP-сервер:
 
-bash
+```bash
 claude plugin install expo@claude-plugins-official
+```
 2. Set up your environment
 Настройка окружения сводится к двум выборам.
 
@@ -66,8 +69,9 @@ Development build	Своя сборка приложения с дев-инст�
 3. Start developing
 Шаг 1 — запуск дев-сервера:
 
-bash
+```bash
 npx expo start
+```
 Шаг 2 — открыть приложение: отсканируйте QR-код из терминала через Expo Go на телефоне либо нажмите A (Android Emulator) или I (iOS Simulator) прямо в терминале.
 
 Нюанс для iOS: Expo Go на физическом iPhone откроет проект, только если Expo CLI и Expo Go залогинены в один и тот же аккаунт Expo (npx expo login на компьютере).
@@ -83,8 +87,9 @@ npx expo start
 4. Next steps
 Сброс проекта — убрать демо-код и начать с чистого листа:
 
-bash
+```bash
 npm run reset-project
+```
 Команда спросит, перенести существующие каталоги src и scripts в папку example или удалить их, после чего создаст новый src/app с минимальными index.tsx и _layout.tsx.
 
 Дальнейший путь по документации: раздел Develop (UI, тесты, нативные модули) → Review (совместное тестирование) → Deploy (сборка и публикация в сторах). Для пошагового прохождения с нуля существует отдельный туториал — он разобран во второй части конспекта ниже.
@@ -93,11 +98,13 @@ npm run reset-project
 Expo CLI — устанавливается автоматически вместе с пакетом expo. Развёртывание, компиляция и запуск приложения:
 
 Команда	Назначение
+```bash
 npx expo start	Запуск дев-сервера
 npx expo prebuild	Генерация нативных каталогов android/ios
 npx expo run:android / run:ios	Локальная компиляция нативного приложения
 npx expo install	Установка библиотек с учётом совместимости версий (с флагом --fix — обновление)
 npx expo lint	Настройка и запуск ESLint
+```
 EAS CLI — устанавливается глобально (npm install --global eas-cli). Нужен для входа в аккаунт Expo и работы с сервисами: облачная сборка (EAS Build), публикация в сторах (EAS Submit), OTA-обновления, управление креденшелами.
 
 Expo Doctor (npx expo-doctor) — диагностика проекта: проверяет конфиги app.json и package.json, совместимость зависимостей, синхронизацию нативных каталогов и выводит описание проблем с советами по исправлению.
@@ -131,17 +138,21 @@ Expo Router — файловый роутинг. Файл внутри ката�
 
 Для развертывания базового шаблона на TypeScript и установки всех необходимых нативных модулей выполните в терминале следующие команды:
 
-bash
+```bash
 npx create-expo-app@latest StickerSmash --template blank-typescript
 cd StickerSmash
+```
 Установка зависимостей Expo SDK для работы с медиа, жестами и графикой:
 
-bash
+```bash
 npx expo install expo-image-picker react-native-gesture-handler react-native-reanimated react-native-view-shot expo-media-library expo-status-bar
+```
 Шаг 2. Запуск локального сервера
 
-bash
+```bash
 npx expo start
+```
+
 Перенесите разработку на физическое устройство: отсканируйте появившийся QR-код через мобильное приложение Expo Go.
 
 2. Архитектура файловой навигации (Add navigation)
@@ -151,13 +162,13 @@ npx expo start
 
 Инициализирует контекст обработки жестов, настраивает глобальный статус-бар (Configure status bar) и стек экранов.
 
-tsx
+``` tsx
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 // ... остальной код ...
-
+```
 export default function RootLayout() {
   return (
     <GestureHandlerRootView>
@@ -165,11 +176,13 @@ export default function RootLayout() {
     </GestureHandlerRootView>
   );
 }
+```
+
 Компоновка нижнего меню (src/app/(tabs)/_layout.tsx)
 
 Управляет переключением между вкладками при помощи встроенного компонента Tabs.
 
-tsx
+``` tsx
 import { Tabs } from 'expo-router';
 import Ionicons from '@expo/vector-icons/Ionicons';
 
@@ -182,10 +195,13 @@ export default function TabLayout() {
     </Tabs>
   );
 }
+```
+
 3. Кастомные компоненты интерфейса (Create a modal)
 Универсальный компонент кнопки (src/components/Button.tsx)
 
 Параметр (Prop)	Тип данных	Описание и поведение
+``` bash
 label	string	Текст, отображаемый внутри кнопки
 theme	'primary' | undefined	Если выбран primary — кнопка становится белой с желтой рамкой
 onPress	() => void	Функция-обработчик, срабатывающая при тапе по кнопке
@@ -199,9 +215,11 @@ const styles = StyleSheet.create({
   buttonIcon: { paddingRight: 8 },
   buttonLabel: { color: '#fff', fontSize: 16 },
 });
+```
+
 Модальное окно выбора стикеров (src/components/EmojiPicker.tsx)
 
-tsx
+```tsx
 import { Modal, View, Text, Pressable, StyleSheet } from 'react-native';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 
@@ -211,13 +229,15 @@ const styles = StyleSheet.create({
   titleContainer: { height: '16%', backgroundColor: '#464c55', borderTopLeftRadius: 18, borderTopRightRadius: 18, paddingHorizontal: 20, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   title: { color: '#fff', fontSize: 16 },
 });
+```
+
 4. Интеграция жестов и анимации (Add gestures)
 Поддерживаемые типы жестов в EmojiSticker.tsx
 
 Жест	API	Поведение
 Двойной тап	Gesture.Tap().numberOfTaps(2)	Увеличивает размер стикера в 2 раза или возвращает к исходному
 Перетаскивание (Pan)	Gesture.Pan()	Свободно перемещает стикер по координатной сетке X и Y
-tsx
+```tsx
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 
@@ -227,13 +247,15 @@ import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-na
 <GestureDetector gesture={composedGesture}>
   {/* ... */}
 </GestureDetector>
+```
+
 5. Сборка экрана, галерея и скриншоты (Build a screen, Use an image picker, Take a screenshot & Handle platform differences)
 Файл src/app/(tabs)/index.tsx связывает интерфейс, логику expo-image-picker и сохранение готового коллажа через react-native-view-shot. С помощью свойства Platform.OS распределяется логика работы приложения в зависимости от платформы запуска:
 
 Платформа	Поведение
 iOS / Android	Запрашивается доступ, делается снимок экрана через captureRef и файл записывается в нативную галерею устройства
 Web (Браузер)	Выводится предупреждение (нативный доступ к галереям мобильных ОС из браузера закрыт из соображений безопасности)
-tsx
+```tsx
 import { useState, useRef } from 'react';
 import { View, StyleSheet, Platform, Image } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
@@ -244,10 +266,12 @@ const styles = StyleSheet.create({
   footerContainer: { flex: 1 / 3, alignItems: 'center' },
   optionsContainer: { flex: 1 / 3, justifyContent: 'center', alignItems: 'center' },
 });
+```
+
 6. Системный манифест приложения (Configure status bar, splash screen and app icon)
 Глобальный файл app.json содержит метаданные проекта.
 
-json
+```json
 {
   "expo": {
     "name": "StickerSmash",
@@ -266,11 +290,11 @@ json
     "web": { "favicon": "./assets/images/favicon.png" }
   }
 }
+```
+
 7. Дополнительные ресурсы (Learning resources)
 Для углубления в экосистему Expo изучите следующие направления:
 
 EAS Build — инструмент облачной компиляции нативных установочных пакетов под iOS (.ipa) и Android (.apk).
 
 Разделение платформенного кода — углубленная работа с расширениями файлов для гибкой кастомизации под веб-интерфейсы (.web.tsx).
-
-
