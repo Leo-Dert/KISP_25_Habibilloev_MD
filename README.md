@@ -1,4 +1,33 @@
-@@ -31,32 +31,41 @@
+# Конспект с Expo
+
+## Структура и организация процессов
+**Этапы жизненного цикла:** Вся документация разделена по шагам работы над приложением. Раздел **Develop** содержит инструменты для написания кода и навигации, **Review** отвечает за совместное тестирование, **Deploy** описывает публикацию в магазины, а **Monitor** отслеживает работу сервисов в продакшене.
+
+**Формат для ИИ-агентов:** Текст страниц адаптирован для чтения языковыми моделями (LLM). Если добавить расширение *.md* к любому URL-адресу документации, она откроется в виде чистого Markdown-файла.
+
+## Возможности платформы и SDK
+**Универсальный код:** Разработчик пишет один проект на JavaScript/TypeScript, который работает на Android, iOS и в веб-браузерах.
+
+**Файловый роутинг:** Модуль **Expo Router** строит навигацию между экранами приложения автоматически на основе структуры папок и файлов проекта.
+
+**Компоненты SDK:** Платформа предоставляет встроенные модули для доступа к функциям устройств. В качестве примеров в документации выделены модули Image (изображения), **Camera** (камера) и **Notifications** (уведомления).
+
+**Тестирование без установки:** Инструмент **Expo Snack** позволяет запускать и проверять код приложения прямо в браузере без настройки локального окружения.
+
+## Интеграция с искусственным интеллектом (AI)
+**Инструменты для агентов:** В документацию добавлен отдельный блок по работе с ИИ. Он содержит руководства по **Expo Skills**, **MCP Server**, готовые наборы инструментов (**Agent toolkits**) и разделы для интеграции с **LLM.**
+
+**Примеры реализации:** На сайте представлены готовые проекты для изучения, среди которых есть пример интеграции **API Routes + Open AI.**
+
+## Консольные команды и автоматизация (CLI)
+*npx create-expo-app@latest* — Команда для создания и инициализации нового чистого проекта.
+
+*npx testflight* — Эксклюзивная команда для iOS, которая загружает готовую сборку приложения на платформу TestFlight.
+
+*npx eas-cli deploy* — Инструмент для развертывания и публикации веб-версии вашего приложения.
+
+**Сервис EAS Workflows:** Используется для настройки автоматического CI/CD цикла, позволяя собирать и выпускать релизы напрямую через GitHub.
+
 
 # Конспект Expo tutorial
 
@@ -42,7 +71,7 @@ npx expo start
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
-@@ -72,11 +81,13 @@ export default function RootLayout() {
+@@ -72,11 +81,13 @@
     </GestureHandlerRootView>
   );
 }
@@ -56,7 +85,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { Tabs } from 'expo-router';
 import Ionicons from '@expo/vector-icons/Ionicons';
 
-@@ -104,19 +115,19 @@ export default function TabLayout() {
+@@ -104,19 +115,19 @@
     </Tabs>
   );
 }
@@ -79,7 +108,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { StyleSheet, View, Pressable, Text } from 'react-native';
 import FontAwesome from '@expo/vector-icons/FontAwesome';
 
-@@ -149,9 +160,11 @@ const styles = StyleSheet.create({
+@@ -149,9 +160,11 @@
   buttonIcon: { paddingRight: 8 },
   buttonLabel: { color: '#fff', fontSize: 16 },
 });
@@ -91,7 +120,7 @@ import FontAwesome from '@expo/vector-icons/FontAwesome';
 import { Modal, View, Text, Pressable, StyleSheet } from 'react-native';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 
-@@ -178,7 +191,9 @@ const styles = StyleSheet.create({
+@@ -178,7 +191,9 @@
   titleContainer: { height: '16%', backgroundColor: '#464c55', borderTopLeftRadius: 18, borderTopRightRadius: 18, paddingHorizontal: 20, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   title: { color: '#fff', fontSize: 16 },
 });
@@ -102,7 +131,7 @@ import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 
 **Поддерживаемые типы жестов в EmojiSticker.tsx**
 
-@@ -188,6 +203,8 @@ const styles = StyleSheet.create({
+@@ -188,6 +203,8 @@
 |**Двойной тап**|`Gesture.Tap().numberOfTaps(2)`|Увеличивает размер стикера в 2 раза или возвращает к исходному|
 |**Перетаскивание (Pan)**|`Gesture.Pan()`|Свободно перемещает стикер по координатной сетке `X` и `Y`|
 
@@ -111,7 +140,7 @@ import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 
-@@ -226,7 +243,10 @@ export default function EmojiSticker({ imageSize, stickerSource }: Props) {
+@@ -226,7 +243,10 @@
     </GestureDetector>
   );
 }
@@ -123,7 +152,7 @@ import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-na
 
 Файл src/app/(tabs)/index.tsx связывает интерфейс, логику expo-image-picker и сохранение готового коллажа через react-native-view-shot. С помощью свойства Platform.OS распределяется логика работы приложения в зависимости от платформы запуска:
 
-@@ -235,6 +255,7 @@ export default function EmojiSticker({ imageSize, stickerSource }: Props) {
+@@ -235,6 +255,7 @@
 |**iOS / Android**|Запрашивается доступ, делается снимок экрана через `captureRef` и файл записывается в нативную галерею устройства|
 |**Web (Браузер)**|Выводится предупреждение (нативный доступ к галереям мобильных ОС из браузера закрыт из соображений безопасности)|
 
@@ -131,7 +160,7 @@ import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-na
 import { useState, useRef } from 'react';
 import { View, StyleSheet, Platform, Image } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
-@@ -316,10 +337,13 @@ const styles = StyleSheet.create({
+@@ -316,10 +337,13 @@
   footerContainer: { flex: 1 / 3, alignItems: 'center' },
   optionsContainer: { flex: 1 / 3, justifyContent: 'center', alignItems: 'center' },
 });
@@ -146,7 +175,7 @@ import * as ImagePicker from 'expo-image-picker';
 {
   "expo": {
     "name": "StickerSmash",
-@@ -333,19 +357,26 @@ const styles = StyleSheet.create({
+@@ -333,19 +357,26 @@
       "resizeMode": "contain",
       "backgroundColor": "#25292e"
     },
