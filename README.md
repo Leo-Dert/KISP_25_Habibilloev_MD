@@ -298,3 +298,665 @@ const styles = StyleSheet.create({
 EAS Build — инструмент облачной компиляции нативных установочных пакетов под iOS (.ipa) и Android (.apk).
 
 Разделение платформенного кода — углубленная работа с расширениями файлов для гибкой кастомизации под веб-интерфейсы (.web.tsx).
+
+
+Конспект Expo tutorial
+Источник: . Цель — освоить базу Expo SDK на примере приложения StickerSmash: сборка из одного кодовой базы для Android, iOS и веба. Туториал рассчитан примерно на два часа и разбит на главы.
+
+Что изучаем по главам: создание проекта на TypeScript, двухэкранная навигация с табами через Expo Router, верстка экрана на flexbox, выбор изображения через системный UI, модальное окно выбора стикера, жесты, снятие скриншота сторонней библиотекой, обработка различий платформ и настройка иконки, статус-бара и splash-экрана.
+
+1. Подготовка (Introduction)
+Что строим: приложение StickerSmash — пользователь выбирает фото, накладывает на него стикер (перетаскивает, увеличивает двойным тапом) и сохраняет результат. Полный код примера — .
+
+Предварительные требования:
+
+Требование	Примечание
+Node.js (LTS)	на компьютере разработчика
+Expo Go на физическом устройстве	Android или iOS
+VS Code или любой редактор	—
+macOS, Linux или Windows (PowerShell/WSL2)	терминал
+Туториал предполагает знание TypeScript и React.
+
+2. Создание первого приложения (Create your first app)
+Шаг 1. Инициализация проекта
+
+```bash
+npx create-expo-app@latest StickerSmash
+cd StickerSmash
+```
+При создании выбираем шаблон SDK 54 (туториал рассчитан на него). Дефолтный шаблон даёт: установленный пакет expo и Expo CLI, таб-навигатор Expo Router, мультиплатформенность (Android, iOS, веб) из коробки и TypeScript по умолчанию.
+
+Шаг 2. Загрузка ассетов. Скачиваем архив с изображениями для приложения и заменяем ими содержимое assets/images.
+
+Шаг 3. Сброс шаблонного кода
+
+```bash
+npm run reset-project
+```
+Скрипт убирает бойлерплейт: старые файлы переносятся в каталог app-example (его можно удалить), а в app остаются только index.tsx и _layout.tsx.
+
+Шаг 4. Запуск дев-сервера
+
+```bash
+npx expo start
+```
+Терминал показывает QR-код: на Android сканируем через Expo Go, на iOS — камерой. Для веба нажимаем W в терминале.
+
+Шаг 5. Правка первого экрана (app/index.tsx): меняем фон и текст, знакомимся со стилями через StyleSheet — объекты JavaScript вместо CSS:
+
+```tsx
+import { Text, View, StyleSheet } from 'react-native';
+
+export default function Index() {
+  return (
+    <View style={styles.container}>
+      <Text style={styles.text}>Home screen</Text>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: '#25292e',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  text: { color: '#fff' },
+});
+```
+После сохранения изменения автоматически применяются в запущенных приложениях.
+
+3. Добавление навигации (Add navigation)
+База Expo Router — файловый роутинг:
+
+Конвенция	Описание
+каталог app	только роуты и их layout-файлы; каждый файл — экран в нативном приложении и страница на вебе
+app/_layout.tsx	корневой layout: общие UI-элементы (шапки, таб-бары) для всех роутов
+index.tsx	имя без сегмента пути — соответствует родительскому каталогу (/)
+роут-файл	экспортирует React-компонент по умолчанию (.js/.jsx/.ts/.tsx)
+единая структура	Android, iOS и веб используют одну навигацию
+Новый экран — app/about.tsx:
+
+```tsx
+import { Text, View, StyleSheet } from 'react-native';
+
+export default function AboutScreen() {
+  return (
+    <View style={styles.container}>
+      <Text style={styles.text}>About screen</Text>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: '#25292e',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  text: { color: '#fff' },
+});
+```
+Стек-навигатор в app/_layout.tsx. Stack — основа навигации между экранами: на Android новый экран анимируется поверх текущего, на iOS — справа:
+
+```tsx
+import { Stack } from 'expo-router';
+
+export default function RootLayout() {
+  return (
+    <Stack>
+      <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+      <Stack.Screen name="+not-found" options={{ title: 'Oops!' }} />
+    </Stack>
+  );
+}
+```
+Переход между экранами — компонент Link с пропом href (в app/(tabs)/index.tsx):
+
+```tsx
+import { Text, View, StyleSheet } from 'react-native';
+import { Link } from 'expo-router';
+
+export default function Index() {
+  return (
+    <View style={styles.container}>
+      <Text style={styles.text}>Home screen</Text>
+      <Link href="/about" style={styles.button}>
+        Go to About screen
+      </Link>
+    </View>
+  );
+}
+```
+Fallback-экран 404 — app/+not-found.tsx: показывает свой экран вместо падения приложения (на вебе — вместо ошибки 404) и содержит ссылку назад на /.
+
+Таб-навигатор. Создаём каталог app/(tabs) — скобки означают группу роутов без сегмента в URL. Переносим index.tsx и about.tsx внутрь и настраиваем app/(tabs)/_layout.tsx: иконки из набора Ionicons, активный цвет #ffd33d, тёмный фон шапки и таб-бара:
+
+```tsx
+import { Tabs } from 'expo-router';
+import Ionicons from '@expo/vector-icons/Ionicons';
+
+export default function TabLayout() {
+  return (
+    <Tabs
+      screenOptions={{
+        headerStyle: { backgroundColor: '#25292e' },
+        headerShadowVisible: false,
+        headerTintColor: '#fff',
+        tabBarActiveTintColor: '#ffd33d',
+        tabBarStyle: { backgroundColor: '#25292e' },
+      }}>
+      <Tabs.Screen
+        name="index"
+        options={{
+          title: 'Home',
+          tabBarIcon: ({ color, focused }) => (
+            <Ionicons
+              name={focused ? 'home-sharp' : 'home-outline'}
+              color={color}
+              size={24}
+            />
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="about"
+        options={{
+          title: 'About',
+          tabBarIcon: ({ color, focused }) => (
+            <Ionicons
+              name={focused ? 'information-circle' : 'information-circle-outline'}
+              color={color}
+              size={24}
+            />
+          ),
+        }}
+      />
+    </Tabs>
+  );
+}
+```
+4. Построение экрана (Build a screen)
+Разбор макета: крупное изображение по центру и две кнопки в нижней трети. Кнопка «Choose a photo» — с жёлтой рамкой, иконкой и текстом в ряд.
+
+Компонент Image из библиотеки expo-image (уже в шаблоне) — кроссплатформенная загрузка изображений: источник может быть статическим ассетом или URI из сети.
+
+Выносим логику показа картинки в отдельный компонент components/ImageViewer.tsx — все файлы внутри app считаются роутами, поэтому кастомные компоненты живут вне этого каталога. Символ @ в импорте — алиас пути, который Expo CLI прописывает в tsconfig.json автоматически:
+
+```tsx
+import { ImageSourcePropType, StyleSheet } from 'react-native';
+import { Image } from 'expo-image';
+
+type Props = {
+  imgSource: ImageSourcePropType;
+};
+
+export default function ImageViewer({ imgSource }: Props) {
+  return <Image source={imgSource} style={styles.image} />;
+}
+
+const styles = StyleSheet.create({
+  image: {
+    width: 320,
+    height: 440,
+    borderRadius: 18,
+  },
+});
+```
+Кнопка на Pressable. Для обработки касаний React Native рекомендует Pressable: он умеет одиночные тапы, долгие нажатия и отдельные события нажатия/отпускания. Создаём переиспользуемый components/Button.tsx с пропами label, theme и onPress. Тема primary стилизуется инлайн-стилями (белый фон с жёлтой рамкой) — инлайн-стили перекрывают значения из StyleSheet.create() для конкретного случая:
+
+```tsx
+import { StyleSheet, View, Pressable, Text } from 'react-native';
+import FontAwesome from '@expo/vector-icons/FontAwesome';
+
+type Props = {
+  label: string;
+  theme?: 'primary';
+  onPress?: () => void;
+};
+
+export default function Button({ label, theme, onPress }: Props) {
+  if (theme === 'primary') {
+    return (
+      <View
+        style={[
+          styles.buttonContainer,
+          { borderWidth: 4, borderColor: '#ffd33d', borderRadius: 18 },
+        ]}>
+        <Pressable
+          style={[styles.button, { backgroundColor: '#fff' }]}
+          onPress={onPress}>
+          <FontAwesome
+            name="picture-o"
+            size={18}
+            color="#25292e"
+            style={styles.buttonIcon}
+          />
+          <Text style={[styles.buttonLabel, { color: '#25292e' }]}>{label}</Text>
+        </Pressable>
+      </View>
+    );
+  }
+
+  return (
+    <View
+      style={[styles.buttonContainer, { borderWidth: 4, borderColor: '#ffd33d', borderRadius: 18 }]}>
+      <Pressable style={styles.button} onPress={onPress}>
+        <Text style={styles.buttonLabel}>{label}</Text>
+      </Pressable>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  buttonContainer: {
+    width: 320,
+    height: 68,
+    marginHorizontal: 20,
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 3,
+  },
+  button: {
+    borderRadius: 10,
+    width: '100%',
+    height: '100%',
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexDirection: 'row',
+  },
+  buttonIcon: { paddingRight: 8 },
+  buttonLabel: { color: '#fff', fontSize: 16 },
+});
+```
+5. Выбор изображения (Use an image picker)
+Выбрать фото из галереи ядрами React Native нельзя — нужен модуль из SDK: expo-image-picker, дающий доступ к системному UI для выбора изображений и видео.
+
+Установка (сервер останавливаем Ctrl + C, после установки запускаем снова):
+
+```bash
+npx expo install expo-image-picker
+```
+Запуск системной галереи — метод launchImageLibraryAsync() с опциями (mediaTypes, allowsEditing — кадрирование на Android и iOS, quality):
+
+```tsx
+import { useState } from 'react';
+import { View, StyleSheet } from 'react-native';
+import * as ImagePicker from 'expo-image-picker';
+import Button from '@/components/Button';
+import ImageViewer from '@/components/ImageViewer';
+
+const PlaceholderImage = require('@/assets/images/background-image.png');
+
+export default function Index() {
+  const [selectedImage, setSelectedImage] = useState<string | undefined>(undefined);
+
+  const pickImageAsync = async () => {
+    let result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ['images'],
+      allowsEditing: true,
+      quality: 1,
+    });
+
+    if (!result.canceled) {
+      setSelectedImage(result.assets[0].uri);
+    } else {
+      alert('You did not select any image.');
+    }
+  };
+
+  return (
+    <View style={styles.container}>
+      <View style={styles.imageContainer}>
+        <ImageViewer imgSource={PlaceholderImage} selectedImage={selectedImage} />
+      </View>
+      <View style={styles.footerContainer}>
+        <Button theme="primary" label="Choose a photo" onPress={pickImageAsync} />
+        <Button label="Use this photo" />
+      </View>
+    </View>
+  );
+}
+```
+Метод возвращает объект-результат с массивом assets (URI, размеры, MIME-тип, имя файла) и флагом canceled. Пример результата на Android: uri: "file:///data/user/0/host.exp.exponent/cache/.../ImagePicker/....jpeg", mimeType: "image/jpeg", размеры в пикселях.
+
+Показ выбранного фото — обновляем ImageViewer: если selectedImage есть, берём { uri: selectedImage }, иначе остаётся плейсхолдер (выбранная картинка — сетевой URI, а не локальный ассет):
+
+```tsx
+type Props = {
+  imgSource: ImageSourcePropType;
+  selectedImage?: string;
+};
+
+export default function ImageViewer({ imgSource, selectedImage }: Props) {
+  const imageSource = selectedImage ? { uri: selectedImage } : imgSource;
+
+  return <Image source={imageSource} style={styles.image} />;
+}
+```
+6. Модальное окно (Create a modal)
+Компонент Modal из React Native показывает контент поверх остального приложения.
+
+Кнопки-опции. Добавляем булев state showAppOptions: после выбора фото вместо кнопок «Choose a photo» / «Use this photo» показываем три кнопки в ряд — Reset, круглый плюс (открывает модал) и Save:
+
+```tsx
+const [showAppOptions, setShowAppOptions] = useState(false);
+
+// после выбора фото:
+if (!result.canceled) {
+  setSelectedImage(result.assets[0].uri);
+  setShowAppOptions(true);
+}
+```
+Новые компоненты в components/:
+
+CircleButton.tsx — круглая кнопка с иконкой add из набора MaterialIcons (рамка #ffd33d);
+IconButton.tsx — кнопка с иконкой и подписью, пропы icon, label, onPress.
+Функции-заглушки в экране: onReset() скрывает опции, onAddSticker() и onSaveImageAsync() реализуем позже.
+
+Эмодзи-пикер — components/EmojiPicker.tsx. Ключевые пропы Modal: visible (открыт или закрыт), transparent (фон под окном), animationType="slide" (вход снизу). Кнопка закрытия вызывает проп onClose:
+
+```tsx
+import { Modal, View, Text, Pressable, StyleSheet } from 'react-native';
+import { PropsWithChildren } from 'react';
+import MaterialIcons from '@expo/vector-icons/MaterialIcons';
+
+type Props = PropsWithChildren<{
+  isVisible: boolean;
+  onClose: () => void;
+}>;
+
+export default function EmojiPicker({ isVisible, children, onClose }: Props) {
+  return (
+    <Modal animationType="slide" transparent={true} visible={isVisible}>
+      <View style={styles.modalContent}>
+        <View style={styles.titleContainer}>
+          <Text style={styles.title}>Choose a sticker</Text>
+          <Pressable onPress={onClose}>
+            <MaterialIcons name="close" color="#fff" size={22} />
+          </Pressable>
+        </View>
+        {children}
+      </View>
+    </Modal>
+  );
+}
+
+const styles = StyleSheet.create({
+  modalContent: {
+    height: '25%',
+    width: '100%',
+    backgroundColor: '#25292e',
+    borderTopRightRadius: 18,
+    borderTopLeftRadius: 18,
+    position: 'absolute',
+    bottom: 0,
+  },
+  titleContainer: {
+    height: '16%',
+    backgroundColor: '#464C55',
+    borderTopRightRadius: 10,
+    borderTopLeftRadius: 10,
+    paddingHorizontal: 20,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  title: { color: '#fff', fontSize: 16 },
+});
+```
+Список эмодзи — components/EmojiList.tsx на компоненте FlatList (проп horizontal — горизонтальная прокрутка):
+
+```tsx
+import { useState } from 'react';
+import { ImageSourcePropType, StyleSheet, FlatList, Platform, Pressable } from 'react-native';
+import { Image } from 'expo-image';
+
+type Props = {
+  onSelect: (image: ImageSourcePropType) => void;
+  onCloseModal: () => void;
+};
+
+export default function EmojiList({ onSelect, onCloseModal }: Props) {
+  const [emoji] = useState([
+    require('../assets/images/emoji1.png'),
+    require('../assets/images/emoji2.png'),
+    require('../assets/images/emoji3.png'),
+    require('../assets/images/emoji4.png'),
+    require('../assets/images/emoji5.png'),
+    require('../assets/images/emoji6.png'),
+  ]);
+
+  return (
+    <FlatList
+      horizontal
+      showsHorizontalScrollIndicator={Platform.OS === 'web'}
+      data={emoji}
+      contentContainerStyle={styles.listContainer}
+      renderItem={({ item, index }) => (
+        <Pressable onPress={() => { onSelect(item); onCloseModal(); }}>
+          <Image source={item} style={[styles.image, index === 0 && { marginLeft: 12 }]} />
+        </Pressable>
+      )}
+    />
+  );
+}
+```
+Наложение стикера — components/EmojiSticker.tsx принимает imageSize и stickerSource; в экране условие {pickedEmoji && <EmojiSticker ...>} рисует стикер поверх фото.
+
+7. Жесты и анимации (Add gestures)
+Библиотека React Native Gesture Handler распознаёт жесты (pan, tap, rotation и другие) через нативную систему касаний; анимации между состояниями — Reanimated.
+
+Обёртка. Для работы жестов корневой View экрана заменяем на GestureHandlerRootView.
+
+Двойной тап — увеличение стикера. В EmojiSticker.tsx:
+
+useSharedValue() — общее значение scaleImage с начальным размером; доступ и запись через свойство .value;
+Gesture.Tap().numberOfTaps(2).onStart(...) — удваивает размер или возвращает исходный;
+withSpring() — пружинная анимация на реальной физике пружины;
+useAnimatedStyle() — обновляет стили при анимации.
+```tsx
+import { ImageSourcePropType, StyleSheet, View } from 'react-native';
+import { Gesture, GestureDetector } from 'react-native-gesture-handler';
+import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
+
+type Props = {
+  imageSize: number;
+  stickerSource: ImageSourcePropType;
+};
+
+export default function EmojiSticker({ imageSize, stickerSource }: Props) {
+  const scaleImage = useSharedValue(imageSize);
+
+  const doubleTap = Gesture.Tap()
+    .numberOfTaps(2)
+    .onStart(() => {
+      if (scaleImage.value !== imageSize * 2) {
+        scaleImage.value = scaleImage.value * 2;
+      } else {
+        scaleImage.value = Math.round(scaleImage.value / 2);
+      }
+    });
+
+  const imageStyle = useAnimatedStyle(() => {
+    return {
+      width: withSpring(scaleImage.value),
+      height: withSpring(scaleImage.value),
+    };
+  });
+
+  return (
+    <GestureDetector gesture={doubleTap}>
+      <Animated.Image
+        source={stickerSource}
+        resizeMode="contain"
+        style={[imageStyle, { width: imageSize, height: imageSize }]}
+      />
+    </GestureDetector>
+  );
+}
+```
+Перетаскивание — Pan. Два новых shared value translateX и translateY (начальная позиция 0). Колбэк onChange() срабатывает во время движения: изменения координат приходят в event.changeX и event.changeY. В transform передаём translateX/translateY — картинка двигается за пальцем:
+
+```tsx
+const drag = Gesture.Pan().onChange(event => {
+  translateX.value += event.changeX;
+  translateY.value += event.changeY;
+});
+
+const containerStyle = useAnimatedStyle(() => {
+  return {
+    transform: [
+      { translateX: translateX.value },
+      { translateY: translateY.value },
+    ],
+  };
+});
+```
+В итоге GestureDetector с pan-жестом оборачивает контейнер со стикером, а внутри него — GestureDetector с doubleTap вокруг самой картинки.
+
+8. Скриншот (Take a screenshot)
+Сохраняем коллаж: react-native-view-shot снимает содержимое View как изображение, expo-media-library записывает его в галерею устройства. Библиотеки ищутся в каталоге .
+
+```bash
+npx expo install react-native-view-shot expo-media-library
+```
+Запрос разрешений. Хук useMediaLibraryPermissions() возвращает статус и функцию requestPermission(). При первом запуске, когда доступ ещё не выдан и не отклонён, статус — null; в useEffect просим разрешение, после подтверждения статус становится granted:
+
+```tsx
+const [permissionResponse, requestPermission] = ImagePicker.useMediaLibraryPermissions();
+
+useEffect(() => {
+  if (!permissionResponse?.granted) {
+    requestPermission();
+  }
+}, []);
+```
+Ref на снимаемую область. Метод captureRef() принимает ref на View и возвращает промис с URI скриншота. Фото и стикер оборачиваем во View с ref и пропом collapsable={false} — иначе нативная вёрстка может «схлопнуть» контейнер и снять не то, что нужно:
+
+```tsx
+const imageRef = useRef<View>(null);
+
+// в JSX:
+<View ref={imageRef} collapsable={false}>
+  <ImageViewer imgSource={PlaceholderImage} selectedImage={selectedImage} />
+  {pickedEmoji && <EmojiSticker imageSize={250} stickerSource={pickedEmoji} />}
+</View>
+```
+Сохранение. В onSaveImageAsync() снимаем скриншот (опции height, quality) и передаём URI в MediaLibrary.saveToLibraryAsync(localUri):
+
+```tsx
+const onSaveImageAsync = async () => {
+  try {
+    const localUri = await captureRef(imageRef, {
+      height: 440,
+      quality: 1,
+    });
+
+    await MediaLibrary.saveToLibraryAsync(localUri);
+    if (localUri) {
+      alert('Saved!');
+    }
+  } catch (e) {
+    console.log(e);
+  }
+};
+```
+9. Различия платформ (Handle platform differences)
+react-native-view-shot работает только на Android и iOS — в браузере нет доступа к нативной галерее (ограничения безопасности). Для веба ставим библиотеку dom-to-image, которая превращает любой DOM-узел в PNG/JPEG/SVG:
+
+```bash
+npm install dom-to-image
+```
+Ветвление по Platform.OS. Если платформа не web — прежняя логика с captureRef; на вебе — domtoimage.toJpeg() для снимка области, после чего программно создаём ссылку <a> с атрибутом download и кликаем по ней — браузер сохраняет файл:
+
+```tsx
+const onSaveImageAsync = async () => {
+  if (Platform.OS !== 'web') {
+    try {
+      const localUri = await captureRef(imageRef, {
+        height: 440,
+        quality: 1,
+      });
+
+      await MediaLibrary.saveToLibraryAsync(localUri);
+      if (localUri) {
+        alert('Saved!');
+      }
+    } catch (e) {
+      console.log(e);
+    }
+  } else {
+    try {
+      const dataUrl = await domtoimage.toJpeg(imageRef.current, {
+        quality: 0.95,
+        width: 320,
+        height: 440,
+      });
+
+      let link = document.createElement('a');
+      link.download = 'sticker-smash.jpeg';
+      link.href = dataUrl;
+      link.click();
+    } catch (e) {
+      console.log(e);
+    }
+  }
+};
+```
+Типы для TypeScript: у dom-to-image нет деклараций типов — создаём в корне проекта types.d.ts:
+
+```ts
+declare module 'dom-to-image';
+```
+10. Статус-бар, splash-экран и иконка (Configure status bar, splash screen and app icon)
+Статус-бар. Библиотека expo-status-bar предустановлена в каждом проекте. В app/_layout.tsx оборачиваем Stack и StatusBar в React Fragment и задаём стиль:
+
+```tsx
+import { Stack } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
+
+export default function RootLayout() {
+  return (
+    <>
+      <StatusBar style="light" />
+      <Stack>
+        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen name="+not-found" options={{ title: 'Oops!' }} />
+      </Stack>
+    </>
+  );
+}
+```
+Иконка приложения. Файл assets/images/icon.png (1024×1024) подключается пропом "icon" в app.json — путь по умолчанию уже прописан правильно. При сборке для сторов EAS автоматически создаёт оптимизированные иконки под каждый тип устройств.
+
+Splash-экран. Показывается до загрузки контента приложения. Настраивается конфиг-плагином expo-splash-screen, который тоже предустановлен — в app.json картинка уже указана:
+
+```json
+{
+  "plugins": [
+    [
+      "expo-splash-screen",
+      {
+        "image": "./assets/images/splash-icon.png",
+        "resizeMode": "contain",
+        "backgroundColor": "#25292e"
+      }
+    ]
+  ]
+}
+```
+Нюанс: проверить splash-экран в Expo Go нельзя — нужна preview- или production-сборка (гайды по EAS Build: internal distribution, Android и iOS production builds).
+
+11. Дополнительные ресурсы (Learning resources)
+Направления для углубления:
+
+React — основа Expo: разделы Quick Start и Hooks в документации React.
+React Native — гайд React Native basics; API View, Text, платформенно-специфичный код, вывод списков; Flexbox (Height and Width, Layout with Flexbox).
+Жесты и анимации — документация React Native Gesture Handler и React Native Reanimated.
+Development tools — справочник инструментов Expo; development builds — полный контроль сборки; Expo Router — продвинутое роутинг-поведение; app config — все свойства app.json.
+Распространение и публикация в сторы, а также отладка ошибок рантайма.
+Сообщество — Discord Expo.
+
