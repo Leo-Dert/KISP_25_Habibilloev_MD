@@ -12,6 +12,9 @@ export default function HomeScreen() {
       <Link href="/about" style={styles.link}>
         <ThemedText type="link">Go to About page</ThemedText>
       </Link>
+      <Link href="/sticker" style={styles.link}>
+        <ThemedText type="link">Go to Sticker screen</ThemedText>
+      </Link>
     </ThemedView>
   );
 }

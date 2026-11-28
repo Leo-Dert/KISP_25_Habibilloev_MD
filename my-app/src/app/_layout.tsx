@@ -9,6 +9,7 @@ export default function RootLayout() {
       <Stack screenOptions={{ headerShown: false }}>
         <Stack.Screen name="index" />
         <Stack.Screen name="about" />
+        <Stack.Screen name="sticker" />
         <Stack.Screen name="explore" />
       </Stack>
     </ThemeProvider>
