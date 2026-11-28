@@ -1,4 +1,3 @@
-@@ -1,395 +1,420 @@
 # Конспект по JavaScript (learn.javascript.ru)
 
 > Источник: [Современный учебник JavaScript](https://javascript.ru "Перейти к учебнику")
