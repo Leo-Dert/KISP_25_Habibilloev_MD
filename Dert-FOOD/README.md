@@ -1,56 +1,29 @@
-# Welcome to your Expo app 👋
+# Постановка проекта: Веб-приложение «Dert-FOOD»
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+## 1. Идея мобильного ПО (веб-приложения)
+Создание удобного и быстрого веб-приложения **Dert-FOOD** для заказа готовой еды с возможностью просмотра интерактивного меню, фильтрации по категориям, поиска блюд по составу и быстрого формирования корзины без звонков оператору.
 
-## Get started
+## 2. Основной функционал
+* **Каталог блюд:** просмотр меню с фотографиями, ценами, весом и описанием ингредиентов.
+* **Поиск и фильтрация:** мгновенный поиск блюд по названию и фильтрация по категориям (*Все*, *Бургеры*, *Пицца*, *Роллы*, *Напитки*).
+* **Интерактивная корзина:** добавление и изменение количества порций (`- 1 +`), автоматический подсчёт количества товаров и итоговой суммы заказа в реальном времени.
+* **Оформление заказа и отслеживание статуса:** выбор адреса доставки, применение промокодов и отслеживание статуса заказа.
 
-1. Install dependencies
+## 3. Название ПО
+**Dert-FOOD**
 
-   ```bash
-   npm install
-   ```
+---
 
-2. Start the app
+## 4. Первый этап разработки: Главная страница (Каталог меню)
 
-   ```bash
-   npx expo start
-   ```
+### What to be done (Задачи 1-го этапа)
+Разработать стартовый экран веб-приложения **Dert-FOOD** с шапкой навигации, блоком акций, строкой поиска, фильтром по категориям и сеткой карточек блюд с интерактивной кнопкой добавления в корзину.
 
-In the output, you'll find options to open the app in a
+### Анализ As Is / To Be
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
-
-```bash
-npm run reset-project
-```
-
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
-
-### Other setup steps
-
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
-
-## Learn more
-
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+| Критерий | As Is (Как сейчас / без системы) | To Be (Как должно быть на 1-м этапе) |
+| :--- | :--- | :--- |
+| **Открытие экрана** | Пользователю приходится искать меню в соцсетях или статичных файлах без актуального наличия. | При входе на сайт мгновенно открывается адаптивная главная страница **Dert-FOOD** с интерактивным меню и ценами. |
+| **Навигация и поиск** | Для поиска нужного блюда приходится вручную пролистывать весь список позиций. | В верхней части экрана расположены строка поиска и панель категорий (*Все, Бургеры, Пицца, Роллы, Напитки*), мгновенно фильтрующая карточки. |
+| **Элементы на экране** | Отсутствует единый интерфейс выбора; состав и цена уточняются у оператора. | На экране отображаются: **шапка** (логотип **Dert-FOOD**, адрес доставки, кнопка «Корзина» со счётчиком), **баннер акций**, **блок категорий** и **сетка карточек блюд** (изображение/превью, название, вес, описание, цена, кнопка «В корзину»). |
+| **Взаимодействие с заказом** | Заказ записывается вручную; клиент не видит итоговую сумму до подтверждения. | При нажатии на кнопку **«В корзину»** счётчик и сумма в шапке обновляются, а кнопка меняется на переключатель количества (`- 1 +`). |
