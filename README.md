@@ -434,6 +434,7 @@ Fallback-экран 404 — app/+not-found.tsx: показывает свой э
 
 Таб-навигатор. Создаём каталог app/(tabs) — скобки означают группу роутов без сегмента в URL. Переносим index.tsx и about.tsx внутрь и настраиваем app/(tabs)/_layout.tsx: иконки из набора Ionicons, активный цвет #ffd33d, тёмный фон шапки и таб-бара:
 
+{% raw %}
 ```tsx
 import { Tabs } from 'expo-router';
 import Ionicons from '@expo/vector-icons/Ionicons';
@@ -478,6 +479,8 @@ export default function TabLayout() {
   );
 }
 ```
+{% endraw %}
+
 4. Построение экрана (Build a screen)
 Разбор макета: крупное изображение по центру и две кнопки в нижней трети. Кнопка «Choose a photo» — с жёлтой рамкой, иконкой и текстом в ряд.
 
