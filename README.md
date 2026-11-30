@@ -400,7 +400,7 @@ const styles = StyleSheet.create({
 });
 ```
 Стек-навигатор в app/_layout.tsx. Stack — основа навигации между экранами: на Android новый экран анимируется поверх текущего, на iOS — справа:
-
+{% raw %}
 ```tsx
 import { Stack } from 'expo-router';
 
@@ -413,6 +413,7 @@ export default function RootLayout() {
   );
 }
 ```
+{% endraw %}
 Переход между экранами — компонент Link с пропом href (в app/(tabs)/index.tsx):
 
 ```tsx
@@ -916,7 +917,7 @@ declare module 'dom-to-image';
 ```
 10. Статус-бар, splash-экран и иконка (Configure status bar, splash screen and app icon)
 Статус-бар. Библиотека expo-status-bar предустановлена в каждом проекте. В app/_layout.tsx оборачиваем Stack и StatusBar в React Fragment и задаём стиль:
-
+{% raw %}
 ```tsx
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -933,6 +934,9 @@ export default function RootLayout() {
   );
 }
 ```
+{% endraw %}
+Иконка приложения. Файл assets/images/icon.png (1024×1024)...
+
 Иконка приложения. Файл assets/images/icon.png (1024×1024) подключается пропом "icon" в app.json — путь по умолчанию уже прописан правильно. При сборке для сторов EAS автоматически создаёт оптимизированные иконки под каждый тип устройств.
 
 Splash-экран. Показывается до загрузки контента приложения. Настраивается конфиг-плагином expo-splash-screen, который тоже предустановлен — в app.json картинка уже указана:
